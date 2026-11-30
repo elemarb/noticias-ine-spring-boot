@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+  Pagina de LOGIN del panel (form-login de Spring Security, Clase 09).
+  - method=post action=/login  -> lo intercepta el filtro de seguridad (no un controller).
+  - Nombres estandar: username / password (los lee UsernameAuthenticationFilter).
+  - el motor de plantillas agrega el token CSRF oculto automaticamente al usar th:action.
+-->
+<html lang="es">
+<head th:replace="~{fragments/plantilla :: cabecera('Acceso al panel')}"></head>
+<body class="login-fondo">
+
+<main class="login-centro">
+    <div class="login-tarjeta">
+        <div class="login-logo">📊</div>
+        <h1>Panel INE</h1>
+        <p class="subtitulo">Acceso restringido. Ingrese sus credenciales.</p>
+
+        <!-- Mensaje tras un logout correcto -->
+        <div th:if="${param.logout}" class="alerta alerta-exito">
+            ✅ Sesión cerrada correctamente.
+        </div>
+        <!-- Mensaje tras un intento fallido -->
+        <div th:if="${param.error}" class="alerta alerta-error">
+            ⚠️ Usuario o contraseña incorrectos (o cuenta no vigente).
+        </div>
+
+        <form th:action="@{/login}" method="post" class="formulario">
+            <div class="campo">
+                <label for="username">Usuario</label>
+                <input id="username" type="text" name="username" autofocus required
+                       placeholder="ej: admin">
+            </div>
+            <div class="campo">
+                <label for="password">Contraseña</label>
+                <input id="password" type="password" name="password" required
+                       placeholder="••••••••">
+            </div>
+            <button type="submit" class="boton boton-primario boton-bloque">Ingresar</button>
+        </form>
+
+        <p class="login-nota">
+            Cuentas de prueba (tabla <code>admin</code>):<br>
+            <code>admin / ClaveAdmin9!</code> (ADMIN) ·
+            <code>supervisor / ClaveSuper9!</code> (SUPERVISOR) ·
+            <code>encuestador / ClaveCampo9!</code> (OPERADOR)
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

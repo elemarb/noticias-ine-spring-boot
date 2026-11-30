@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--
+  Plantilla base del frontend motor de plantillas.
+  Define FRAGMENTS reutilizables (th:fragment) que cada página importa con:
+     th:replace="~{fragments/plantilla :: nombreDelFragmento(parametros)}"
+  Así evitamos copiar/pegar el <head>, la barra de navegación y el footer.
+-->
+<html
+      lang="es">
+
+<!-- ============ FRAGMENTO: cabecera HTML (recibe el título de la página) ============ -->
+<head th:fragment="cabecera(tituloPagina)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${tituloPagina} · Panel INE|">Panel INE</title>
+    <!-- URL relativa administrada por el motor de plantillas: @{} añade el context-path automáticamente -->
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+
+<!-- ============ FRAGMENTO: cabecera + editor WYSIWYG (solo la usan los formularios con Trix) ============ -->
+<head th:fragment="cabeceraEditor(tituloPagina)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${tituloPagina} · Panel INE|">Panel INE</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+    <!-- CSS del editor de texto para web Trix (barra de herramientas y zona de edición) -->
+    <link rel="stylesheet" th:href="@{/css/trix.css}">
+</head>
+
+<body>
+
+<!-- ============ FRAGMENTO: barra de navegación (resalta el módulo activo) ============ -->
+<header th:fragment="navegacion(activo)" class="barra">
+    <div class="barra-interior">
+        <a class="marca" th:href="@{/}">
+            <span class="marca-icono">📊</span>
+            <span class="marca-texto">INE <em>Panel Admin</em></span>
+        </a>
+        <nav class="menu">
+            <!-- th:classappend añade la clase CSS solo al enlace del módulo actual -->
+            <a th:href="@{/}"
+               th:classappend="${activo == 'inicio'} ? 'activo'">Inicio</a>
+            <a th:href="@{/noticias}"
+               th:classappend="${activo == 'noticias'} ? 'activo'">Noticias</a>
+            <a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener">API REST ⇄</a>
+        </nav>
+        <!-- ===== Zona de usuario autenticado (motor de plantillas-extras-springsecurity6) ===== -->
+        <div class="usuario-zona" sec:authorize="isAuthenticated()">
+            <span class="usuario-nombre">👤 <span sec:authentication="name"></span></span>
+            <span class="roles-chip">
+                <span class="rol-tag" sec:authorize="hasRole('ADMIN')">ADMIN</span>
+                <span class="rol-tag" sec:authorize="hasRole('SUPERVISOR')">SUPERVISOR</span>
+                <span class="rol-tag" sec:authorize="hasRole('OPERADOR')">OPERADOR</span>
+            </span>
+            <!-- POST /logout: el motor inyecta el campo oculto _csrf al usar th:action -->
+            <form method="post" th:action="@{/logout}" class="inline">
+                <button type="submit" class="boton boton-secundario boton-salir">Salir</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<!-- ============ FRAGMENTO: mensajes flash (éxito / error tras un redirect) ============ -->
+<div th:fragment="mensajes">
+    <div th:if="${mensajeExito}" class="alerta alerta-exito" role="status">
+        ✅ <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeError}" class="alerta alerta-error" role="alert">
+        ⚠️ <span th:text="${mensajeError}"></span>
+    </div>
+</div>
+
+<!-- ============ FRAGMENTO: pie de página ============ -->
+<footer th:fragment="pie" class="pie">
+    <p>
+        Panel administrativo · Spring Boot MVC del lado del servidor ·
+        Base de datos MySQL <code>ine</code> (XAMPP)
+    </p>
+</footer>
+
+<!--
+  ============ FRAGMENTO: script de las fichas de datos ============
+  Adorno de presentación para los paneles .panel-datos: cuenta las tablas
+  y filas <tr> del HTML ya renderizado (diccionarios de variables del INE)
+  y muestra el resumen en la cabecera de cada panel. Sin librerías; si el
+  navegador bloquea JS, las tablas igualmente se muestran con estilo.
+-->
+<script th:fragment="fichaScript">
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.panel-datos').forEach(function (panel) {
+            var tablas = panel.querySelectorAll('.contenido-web table');
+            if (tablas.length === 0) return;
+            var filas = 0;
+            tablas.forEach(function (t) { filas += t.querySelectorAll('tbody tr, tr').length; });
+            var destino = panel.querySelector('.panel-datos-resumen');
+            if (destino) {
+                destino.textContent = tablas.length + ' tabla(s) · ' + filas + ' fila(s)';
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

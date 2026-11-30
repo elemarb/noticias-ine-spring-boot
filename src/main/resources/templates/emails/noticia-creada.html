@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+  Plantilla del correo de aviso (templates/emails/noticia-creada.html).
+  La procesa el motor de plantillas desde MailService (fuera del navegador):
+  el mismo th:text/th:each del frontend sirve para armar HTML de mail.
+  Los mails aceptan MAL los CSS externos: por eso todo va inline.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<body style="margin:0; padding:24px; background:#f2f5fa; font-family:Segoe UI,Arial,sans-serif;">
+  <div style="max-width:560px; margin:auto; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #dbe4f0;">
+
+    <div style="background:#13315c; color:#fff; padding:18px 24px;">
+      <h1 style="margin:0; font-size:17px;">📰 INE &middot; Aviso de redaccion</h1>
+    </div>
+
+    <div style="padding:24px;">
+      <h2 style="margin:0 0 6px; color:#0b2545; font-size:19px;"
+          th:text="${noticia.titulo}">Titulo de la noticia</h2>
+      <p style="color:#5b6a7f; font-size:13px; margin:0 0 14px;">
+        Publicada el <span th:text="${noticia.fecha} ?: '—'">2026-11-25</span>
+        &middot; registro <span th:text="'#' + ${noticia.id}">#0</span>
+      </p>
+      <div style="font-size:14px; color:#1a2233; line-height:1.55; border-left:4px solid #1d5fbf; padding-left:12px;"
+           th:utext="${noticia.contenido}">Resumen de la noticia…</div>
+
+      <p style="margin-top:22px;">
+        <a th:href="|${baseUrl}/noticias/${noticia.id}|"
+           style="background:#1d5fbf; color:#fff; text-decoration:none; padding:10px 18px; border-radius:8px; font-size:14px;">
+          Ver en el panel
+        </a>
+      </p>
+    </div>
+
+    <div style="background:#eef3fa; color:#5b6a7f; font-size:11px; padding:12px 24px;">
+      Mensaje automatico del panel administrativo &middot; no responder
+    </div>
+  </div>
+</body>
+</html>

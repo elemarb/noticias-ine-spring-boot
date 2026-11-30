@@ -1,0 +1,43 @@
+meta {
+  name: Actualizar Noticia
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/api/noticias/18
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "titulo": "Título de la Noticia 18 Actualizado",
+    "contenido": "Contenido o resumen actualizado de la noticia con ID 18 desde la API de Spring Boot.",
+    "texto": "Texto completo actualizado de la noticia.",
+    "img": "imagen_noticia_18_actualizada.jpg",
+    "fecha": "2026-11-23"
+  }
+}
+
+docs {
+  ### Actualizar Noticia (PUT)
+  
+  Actualiza los campos de una noticia existente identificada por su ID en la URL.
+  
+  **URL:**
+  `PUT {{baseUrl}}/api/noticias/18`
+  
+  **Respuestas esperadas:**
+  - `200 OK`: Noticia actualizada exitosamente.
+  - `400 Bad Request`: Si algún campo obligatorio está en blanco.
+  - `404 Not Found`: Si el ID no existe en la base de datos.
+}

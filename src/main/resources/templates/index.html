@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Página de inicio (dashboard) del frontend de plantillas HTML: templates/index.html -->
+<html lang="es">
+<head th:replace="~{fragments/plantilla :: cabecera('Inicio')}"></head>
+<body>
+
+<div th:replace="~{fragments/plantilla :: navegacion('inicio')}"></div>
+
+<main class="contenedor">
+
+    <div th:replace="~{fragments/plantilla :: mensajes}"></div>
+
+    <section class="portada">
+        <h1>Panel administrativo del <span class="destacado">INE</span></h1>
+        <p class="subtitulo">
+            Frontend servido por <strong>Spring MVC</strong>. Todo el CRUD se ejecuta
+            en el servidor: sin JSON, sin <code>fetch()</code>, con formularios HTML clásicos.
+        </p>
+    </section>
+
+    <!-- Tarjetas de acceso a los modulos CRUD -->
+    <section class="rejilla">
+        <article class="tarjeta tarjeta-modulo">
+            <div class="tarjeta-icono">📰</div>
+            <h2>Noticias</h2>
+            <p class="tarjeta-total" th:text="|${totalNoticias} registro(s) en la tabla noticias|"></p>
+            <p>Gestiona el título, contenido, texto, imagen, enlace y fecha de publicación.</p>
+            <div class="tarjeta-acciones">
+                <a class="boton boton-primario" th:href="@{/noticias}">Ver listado</a>
+                <a class="boton" th:href="@{/noticias/nuevo}">Crear noticia</a>
+            </div>
+        </article>
+    </section>
+
+    <!-- Referencias a la API REST paralela (convive con el frontend) -->
+    <section class="tarjeta">
+        <h2>🔌 La API REST sigue disponible</h2>
+        <p>Este panel HTML consume las mismas capas (Service → Repository → MySQL), pero la API
+           JSON sigue expuesta para clientes externos (React, Bruno, curl):</p>
+        <ul class="enlaces-api">
+            <li><a th:href="@{/api/noticias}" target="_blank" rel="noopener"><code>GET /api/noticias</code></a></li>
+            <li><a th:href="@{/swagger-ui.html}" target="_blank" rel="noopener"><code>Swagger UI</code></a></li>
+        </ul>
+    </section>
+
+    <!-- Documentación del proyecto (el código vive en el repositorio Git) -->
+    <section class="tarjeta tarjeta-descarga">
+        <div class="descarga-texto">
+            <h2>📖 Documentación del proyecto</h2>
+            <p>El código fuente está publicado en el repositorio Git del proyecto
+               (con su <code>README</code> y la carpeta <code>docs/</code>: arquitectura,
+               decisiones de diseño y guía de despliegue). Acá tenés el manual de
+               desarrollo online y el ZIP con el PDF, la guía de ejecución, la
+               colección Bruno y el SQL de JWT.</p>
+        </div>
+        <div class="tarjeta-acciones">
+            <a class="boton boton-manual" th:href="@{/manual}" target="_blank" rel="noopener">📖 Ver Documentación</a>
+            <a class="boton boton-secundario" th:href="@{/manual/descargar}">📥 Descargar Documentación (ZIP)</a>
+        </div>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/plantilla :: pie}"></footer>
+</body>
+</html>

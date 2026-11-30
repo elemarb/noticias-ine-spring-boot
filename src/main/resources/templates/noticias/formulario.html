@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<!--
+  Vista de FORMULARIO compartida por Create y Update: noticias/formulario.html
+  - th:object="${noticiaForm}": vincula el form-backing object; los inputs usan th:field="*{propiedad}"
+  - Si 'id' viene vacío es una CREACIÓN; si viene cargado es una EDICIÓN.
+  - En caso de error de validación, el controlador re-renderiza esta misma vista
+    con el BindingResult, y th:errors muestra el mensaje bajo cada campo.
+-->
+<html lang="es">
+<head th:replace="~{fragments/plantilla :: cabeceraEditor('Noticia')}"></head>
+<body>
+
+<div th:replace="~{fragments/plantilla :: navegacion('noticias')}"></div>
+
+<main class="contenedor">
+
+    <div th:replace="~{fragments/plantilla :: mensajes}"></div>
+
+    <header class="cabecera-seccion">
+        <div>
+            <h1 th:text="${noticiaForm.id == null} ? '＋ Nueva noticia' : |✏️ Editar noticia #${noticiaForm.id}|"></h1>
+            <p class="subtitulo">Los campos marcados con * son obligatorios.</p>
+        </div>
+        <a class="boton boton-secundario" th:href="@{/noticias}">← Volver al listado</a>
+    </header>
+
+    <!-- action apunta al endpoint web de guardado; method=post -->
+    <form class="formulario tarjeta" method="post"
+          th:action="@{/noticias/guardar}" th:object="${noticiaForm}">
+
+        <!-- ID oculto: distingue creación (vacío) de actualización (con valor) -->
+        <input type="hidden" th:field="*{id}">
+
+        <div class="fila-campos">
+            <div class="campo campo-ancho">
+                <label for="titulo">Título *</label>
+                <input id="titulo" type="text" th:field="*{titulo}"
+                       placeholder="Ej.: Nuevo Censo Nacional de Población" required>
+                <!-- th:errors imprime el message() del @NotBlank/@Size si el campo falló -->
+                <p class="error-campo" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></p>
+            </div>
+
+            <div class="campo">
+                <label for="fecha">Fecha (YYYY-MM-DD)</label>
+                <input id="fecha" type="text" th:field="*{fecha}" placeholder="Se asigna la de hoy si se deja vacía">
+                <p class="error-campo" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></p>
+            </div>
+
+            <div class="campo">
+                <label for="sw">Estado de visibilidad</label>
+                <select id="sw" th:field="*{sw}">
+                    <option value="1">Visible (1)</option>
+                    <option value="0">Oculto (0)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo campo-ancho">
+                <label for="contenido">Contenido / resumen * <small>(editor de texto para web)</small></label>
+
+                <!--
+                  Editor WYSIWYG (Trix):
+                  - El <input type="hidden" th:field="*{contenido}"> es el campo REAL del formulario:
+                    a él Trix vuelca el HTML formateado al enviar, y desde él se precarga en la edición.
+                  - El <trix-editor input="contenido"> es la barra de herramientas + zona editable que
+                    Trix "conecta" por id al input oculto (elemento personalizado HTML, sin jQuery).
+                -->
+                <input id="contenido" type="hidden" th:field="*{contenido}">
+                <trix-editor input="contenido" class="editor-trix"
+                             placeholder="Redactá el contenido con formato: negrita, listas, enlaces, imágenes..."></trix-editor>
+
+                <p class="error-campo" th:if="${#fields.hasErrors('contenido')}" th:errors="*{contenido}"></p>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo campo-ancho">
+                <label for="texto">Texto completo <small>(editor de texto para web)</small></label>
+
+                <!--
+                  Igual que 'contenido': input oculto con th:field (el campo real del POST)
+                  + <trix-editor> vinculado por id. Si se deja vacío, el controlador copia
+                  automáticamente el contenido breve (regla de negocio heredada del sitio).
+                  El HTML resultante se sanea con OWASP en NoticiaService.guardarEntidad().
+                -->
+                <input id="texto" type="hidden" th:field="*{texto}">
+                <trix-editor input="texto" class="editor-trix"
+                             placeholder="Cuerpo extenso de la noticia (opcional; si se deja vacío se copia el contenido)"></trix-editor>
+
+                <p class="error-campo" th:if="${#fields.hasErrors('texto')}" th:errors="*{texto}"></p>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="img">Imagen *</label>
+                <input id="img" type="text" th:field="*{img}"
+                       placeholder="Ej.: noticia_censo.jpg" required>
+                <p class="error-campo" th:if="${#fields.hasErrors('img')}" th:errors="*{img}"></p>
+            </div>
+
+            <div class="campo">
+                <label for="enlace">Enlace externo</label>
+                <input id="enlace" type="text" th:field="*{enlace}"
+                       placeholder="https://...">
+                <p class="error-campo" th:if="${#fields.hasErrors('enlace')}" th:errors="*{enlace}"></p>
+            </div>
+        </div>
+
+        <div class="fila-campos">
+            <div class="campo">
+                <label for="archivo">Archivo adjunto</label>
+                <input id="archivo" type="text" th:field="*{archivo}" placeholder="nombre-documento.pdf">
+                <p class="error-campo" th:if="${#fields.hasErrors('archivo')}" th:errors="*{archivo}"></p>
+            </div>
+
+            <div class="campo">
+                <label for="carpeta">Carpeta</label>
+                <input id="carpeta" type="text" th:field="*{carpeta}" placeholder="carpeta de destino">
+                <p class="error-campo" th:if="${#fields.hasErrors('carpeta')}" th:errors="*{carpeta}"></p>
+            </div>
+        </div>
+
+        <!-- Errores globales (si los hubiera) -->
+        <p class="error-campo" th:if="${#fields.hasErrors('*')}"
+           th:text="'Revisa los campos marcados en rojo.'"></p>
+
+        <div class="pie-formulario">
+            <button type="submit" class="boton boton-primario">💾 Guardar</button>
+            <a class="boton boton-secundario" th:href="@{/noticias}">Cancelar</a>
+        </div>
+    </form>
+
+</main>
+
+<footer th:replace="~{fragments/plantilla :: pie}"></footer>
+
+<!-- Motor del editor WYSIWYG (build UMD: registra el elemento <trix-editor> al cargar) -->
+<script th:src="@{/js/trix.umd.min.js}" defer></script>
+
+<!--
+  Trix tiene su propio botón de adjuntos que incrusta el archivo como URL temporal
+  (blob:/data:) inservible tras el saneado; lo quitamos de las barras de los dos
+  editores de este formulario.
+-->
+<script>
+    window.addEventListener('load', function () {
+        document.querySelectorAll(
+            'trix-toolbar .trix-button-group--file-tools, trix-toolbar [data-trix-attribute="file"]'
+        ).forEach(function (boton) { boton.remove(); });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,562 @@
+/* =====================================================================
+   HOJA DE ESTILOS DEL FRONTEND DE PLANTILLAS HTML (sin dependencias externas)
+   Servida en: http://localhost:8080/css/estilos.css
+   (Spring Boot expone automáticamente src/main/resources/static/)
+   ===================================================================== */
+
+:root {
+    --azul-noche: #0b2545;      /* fondo de la barra de navegación */
+    --azul-medio: #13315c;      /* headings y acentos oscuros      */
+    --azul-vivo:  #1d5fbf;      /* color primario de botones       */
+    --azul-suave: #e8f0fb;      /* fondos suaves                   */
+    --rojo:       #c0392b;      /* acciones destructivas           */
+    --verde:      #1e7e4c;      /* estados activos / éxito         */
+    --gris-texto: #4b5563;      /* texto secundario                */
+    --gris-borde: #d7dee8;      /* bordes de tablas y campos       */
+    --radio:      10px;         /* radio de esquinas               */
+    --sombra:     0 2px 10px rgba(11, 37, 69, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--azul-noche);
+    background: #f4f7fb;
+    line-height: 1.55;
+}
+
+/* ---------------- Barra de navegación ---------------- */
+.barra {
+    background: var(--azul-noche);
+    color: #fff;
+    box-shadow: var(--sombra);
+}
+
+.barra-interior {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.marca-texto em {
+    font-style: normal;
+    font-weight: 400;
+    opacity: 0.75;
+    margin-left: 0.35rem;
+}
+
+.menu { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+
+.menu a {
+    color: #cfdaea;
+    text-decoration: none;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.menu a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+
+/* th:classappend añade esta clase al módulo en curso */
+.menu a.activo { background: var(--azul-vivo); color: #fff; }
+
+/* ---------------- Contenedor principal ---------------- */
+.contenedor {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 3rem;
+}
+
+h1 { margin: 0 0 0.25rem; font-size: 1.6rem; color: var(--azul-noche); }
+h2 { margin: 1.25rem 0 0.5rem; font-size: 1.15rem; color: var(--azul-medio); }
+
+.subtitulo { color: var(--gris-texto); margin: 0.2rem 0; }
+.destacado { color: var(--azul-vivo); }
+
+.cabecera-seccion {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.botonera { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* ---------------- Tarjetas ---------------- */
+.tarjeta {
+    background: #fff;
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.portada { margin-bottom: 1.5rem; }
+
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.tarjeta-modulo { display: flex; flex-direction: column; }
+.tarjeta-modulo .tarjeta-icono { font-size: 2rem; }
+.tarjeta-total {
+    color: var(--azul-vivo);
+    font-weight: 600;
+    margin: 0.15rem 0 0.4rem;
+}
+.tarjeta-acciones { margin-top: auto; padding-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.tarjeta-error { text-align: center; padding: 3rem 1.5rem; }
+
+.enlaces-api { padding-left: 1.2rem; }
+.enlaces-api a { color: var(--azul-vivo); }
+
+/* ---------------- Botones ---------------- */
+.boton {
+    display: inline-block;
+    background: var(--azul-medio);
+    color: #fff;
+    border: none;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.92rem;
+    font-family: inherit;
+    border-radius: 8px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.05s ease;
+}
+.boton:hover { filter: brightness(1.15); }
+.boton:active { transform: translateY(1px); }
+
+.boton-primario { background: var(--azul-vivo); }
+.boton-secundario { background: #6b7a90; }
+.boton-peligro { background: var(--rojo); }
+
+/* ---------------- Alertas flash ---------------- */
+.alerta {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    border: 1px solid transparent;
+}
+.alerta-exito { background: #e5f5ec; color: var(--verde); border-color: #b9e6cd; }
+.alerta-error { background: #fdecea; color: var(--rojo); border-color: #f5c6c0; }
+
+/* ---------------- Buscador ---------------- */
+.buscador { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.buscador input[type="search"] {
+    flex: 1;
+    min-width: 220px;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid var(--gris-borde);
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+/* ---------------- Tablas ---------------- */
+.caja-tabla {
+    background: #fff;
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow-x: auto;
+}
+
+.tabla { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+
+.tabla th, .tabla td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--gris-borde);
+    text-align: left;
+    vertical-align: top;
+}
+
+.tabla thead th {
+    background: var(--azul-suave);
+    color: var(--azul-medio);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.tabla tbody tr:hover { background: #f8fafd; }
+.tabla tbody tr:last-child td { border-bottom: none; }
+
+.celda-id { color: var(--gris-texto); font-variant-numeric: tabular-nums; }
+.celda-titulo a { color: var(--azul-medio); font-weight: 600; text-decoration: none; }
+.celda-titulo a:hover { text-decoration: underline; }
+.celda-resumen { color: var(--gris-texto); max-width: 340px; }
+
+.celda-acciones { white-space: nowrap; display: flex; gap: 0.35rem; align-items: center; }
+
+.enlace-accion {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.85rem;
+    color: var(--azul-vivo);
+    text-decoration: none;
+    cursor: pointer;
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+}
+.enlace-accion:hover { background: var(--azul-suave); }
+.enlace-accion.peligro { color: var(--rojo); }
+.enlace-accion.peligro:hover { background: #fdecea; }
+
+.form-inline, form.inline { display: inline; margin: 0; }
+
+.vacio { text-align: center; color: var(--gris-texto); padding: 2rem 1rem; }
+.vacio a { color: var(--azul-vivo); }
+
+/* Badges de estado sw=1 / sw=0 */
+.badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+.badge-activo { background: #e5f5ec; color: var(--verde); }
+.badge-inactivo { background: #eceff4; color: #6b7a90; }
+
+/* ---------------- Formularios ---------------- */
+.formulario { max-width: 860px; }
+
+.fila-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.campo { display: flex; flex-direction: column; }
+.campo-ancho { grid-column: 1 / -1; }
+
+.campo label { font-weight: 600; font-size: 0.88rem; margin-bottom: 0.3rem; }
+
+.campo input,
+.campo textarea,
+.campo select {
+    border: 1px solid var(--gris-borde);
+    border-radius: 8px;
+    padding: 0.55rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #fff;
+    color: var(--azul-noche);
+}
+
+.campo input:focus,
+.campo textarea:focus,
+.campo select:focus {
+    outline: 2px solid var(--azul-vivo);
+    outline-offset: 1px;
+    border-color: var(--azul-vivo);
+}
+
+.campo textarea { resize: vertical; }
+
+/* Errores de Bean Validation mostrados por th:errors */
+.error-campo {
+    color: var(--rojo);
+    font-size: 0.82rem;
+    margin: 0.3rem 0 0;
+}
+
+.pie-formulario {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--gris-borde);
+}
+
+/* ---------------- Detalle ---------------- */
+.detalle-img {
+    max-width: 260px;
+    border-radius: var(--radio);
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--gris-borde);
+}
+
+.texto-pre { white-space: pre-line; }
+
+.definiciones {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0.35rem 1rem;
+    margin-top: 1.25rem;
+    font-size: 0.93rem;
+}
+.definiciones dt { color: var(--gris-texto); font-weight: 600; }
+.definiciones dd { margin: 0; word-break: break-word; }
+.definiciones a { color: var(--azul-vivo); }
+
+.zona-peligro {
+    margin-top: 1.75rem;
+    padding: 1rem;
+    border: 1px dashed #f5c6c0;
+    border-radius: var(--radio);
+    background: #fffafa;
+}
+.zona-peligro h3 { margin: 0 0 0.6rem; color: var(--rojo); font-size: 1rem; }
+
+/* ---------------- Pie de página ---------------- */
+.pie {
+    border-top: 1px solid var(--gris-borde);
+    background: #fff;
+    color: var(--gris-texto);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 1.1rem 1rem;
+}
+.pie code { background: var(--azul-suave); padding: 0.1rem 0.4rem; border-radius: 5px; }
+
+/* ---------------- Móviles ---------------- */
+@media (max-width: 640px) {
+    .cabecera-seccion { align-items: flex-start; }
+    .tabla th, .tabla td { padding: 0.55rem 0.6rem; }
+    .definiciones { grid-template-columns: 1fr; }
+    .definiciones dd { margin-bottom: 0.5rem; }
+}
+
+/* ---------------- Editor WYSIWYG Trix (campo contenido) ---------------- */
+.editor-trix {
+    min-height: 220px;
+    font-size: 0.95rem;
+}
+trix-toolbar .trix-button-row { background: #fff; }
+trix-editor {
+    border: 1px solid var(--gris-borde);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    background: #fff;
+}
+trix-editor:focus-within {
+    outline: 2px solid var(--azul-vivo);
+    outline-offset: 1px;
+    border-color: var(--azul-vivo);
+}
+
+/* Contenido HTML renderizado en detalle/lista (estilo de articulo web) */
+.contenido-web { white-space: pre-line; }
+.contenido-web p, .contenido-web div { white-space: normal; margin: 0 0 0.6rem; }
+.contenido-web h1, .contenido-web h2, .contenido-web h3 { margin: 1rem 0 0.5rem; }
+.contenido-web ul, .contenido-web ol { margin: 0.4rem 0 0.8rem 1.4rem; padding: 0; }
+.contenido-web a { color: var(--azul-vivo); }
+.contenido-web img { max-width: 100%; height: auto; border-radius: 8px; }
+.contenido-web blockquote {
+    margin: 0.6rem 0;
+    padding: 0.4rem 1rem;
+    border-left: 4px solid var(--azul-vivo);
+    background: var(--azul-suave);
+    color: var(--azul-medio);
+}
+
+/* =====================================================================
+   VISTA DE TABLA DEL CONTENIDO (diccionarios y cuadros estadisticos)
+   El HTML heredado del sitio INE trae clases Bootstrap 3 que aqui no
+   existen; las reinterpretamos para que las tablas se vean como fichas
+   de datos profesionales.
+   ===================================================================== */
+
+/* Panel contenedor estilo 'ficha de datos' */
+.panel-datos {
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio);
+    background: #fff;
+    box-shadow: var(--sombra);
+    margin: 0.5rem 0 1.5rem;
+    overflow: hidden;
+}
+.panel-datos-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.8rem 1.25rem;
+    background: var(--azul-suave);
+    border-bottom: 1px solid var(--gris-borde);
+}
+.panel-datos-cabecera h2 { margin: 0; font-size: 1.05rem; }
+.panel-datos-resumen { font-size: 0.82rem; color: var(--gris-texto); }
+.panel-datos-cuerpo {
+    padding: 1.25rem;
+    overflow-x: auto;          /* tablas anchas: scroll horizontal, no rompe el layout */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Tablas dentro del contenido web: ficha de datos */
+.contenido-web table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 0.75rem 0;
+    background: #fff;
+}
+.contenido-web caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 0.8rem;
+    color: var(--gris-texto);
+    padding: 0.3rem 0 0.5rem;
+}
+.contenido-web th, .contenido-web td {
+    border: 1px solid var(--gris-borde);
+    padding: 0.45rem 0.65rem;
+    text-align: left;
+    vertical-align: top;
+}
+.contenido-web thead th {
+    background: var(--azul-medio);
+    color: #fff;
+    font-weight: 600;
+    border-color: var(--azul-noche);
+}
+.contenido-web thead th div { margin: 0; }
+.contenido-web tbody tr:nth-child(even) { background: #f6f9fd; }
+.contenido-web tbody tr:hover { background: var(--azul-suave); }
+
+/* Compatibilidad con clases Bootstrap 3 del HTML heredado */
+.contenido-web .table-responsive { overflow-x: auto; }
+.contenido-web .alert {
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    margin: 0.75rem 0;
+    border: 1px solid transparent;
+}
+.contenido-web .alert-info {
+    background: var(--azul-suave);
+    border-color: #bcd3f0;
+    color: var(--azul-medio);
+}
+.contenido-web .table-hover tbody tr:hover { background: var(--azul-suave); }
+
+/* =====================================================================
+   SUBIDA DE ARCHIVOS (formularios del panel)
+   ===================================================================== */
+
+.input-archivo {
+    padding: 0.5rem;
+    border: 1.5px dashed var(--gris-borde);
+    border-radius: 8px;
+    background: #fafbfe;
+    font-size: 0.9rem;
+    width: 100%;
+}
+.input-archivo:hover { border-color: var(--azul-vivo); }
+.input-archivo::file-selector-button {
+    background: var(--azul-medio);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.4rem 0.8rem;
+    margin-right: 0.7rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.ayuda-campo { color: var(--gris-texto); font-size: 0.8rem; margin-top: 0.35rem; }
+
+.archivo-actual {
+    margin: 0.45rem 0 0;
+    font-size: 0.87rem;
+    background: var(--azul-suave);
+    border-radius: 8px;
+    padding: 0.45rem 0.7rem;
+}
+.archivo-actual a { color: var(--azul-vivo); font-weight: 600; }
+
+/* Chip de archivo disponible en el listado */
+.chip-archivo {
+    text-decoration: none;
+    font-size: 0.8rem;
+    margin-left: 0.4rem;
+    background: var(--azul-suave);
+    border-radius: 999px;
+    padding: 0.1rem 0.45rem;
+}
+.chip-archivo:hover { background: #d7e6fa; }
+
+/* Bot�n de descarga en el detalle */
+.boton-descarga { background: var(--verde); }
+
+/* =====================================================================
+   LOGIN DEL PANEL (Spring Security form-login, Clase 09)
+   ===================================================================== */
+.login-fondo { background: linear-gradient(135deg, var(--azul-noche), var(--azul-medio)); min-height: 100vh; }
+.login-centro { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1.25rem; }
+.login-tarjeta {
+    background: #fff;
+    width: 100%;
+    max-width: 380px;
+    padding: 2rem;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(11, 37, 69, 0.35);
+    text-align: center;
+}
+.login-logo { font-size: 2.4rem; }
+.login-tarjeta h1 { margin: 0.2rem 0; }
+.login-tarjeta .formulario { max-width: none; text-align: left; margin-top: 1.25rem; }
+.login-tarjeta .campo { margin-bottom: 0.9rem; }
+.boton-bloque { width: 100%; padding: 0.7rem; font-size: 1rem; }
+.login-nota {
+    margin-top: 1.25rem; padding-top: 1rem;
+    border-top: 1px solid var(--gris-borde);
+    font-size: 0.78rem; color: var(--gris-texto); line-height: 1.7;
+}
+.login-nota code { background: var(--azul-suave); padding: 0.05rem 0.35rem; border-radius: 4px; }
+
+/* ---- Barra de usuario (fragmento navegacion) ---- */
+.usuario-zona { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.usuario-nombre { color: #cfdaea; font-size: 0.9rem; }
+.roles-chip { display: inline-flex; gap: 0.25rem; }
+.rol-tag {
+    font-size: 0.65rem; font-weight: 700; letter-spacing: 0.03em;
+    background: var(--azul-vivo); color: #fff;
+    padding: 0.15rem 0.45rem; border-radius: 5px;
+}
+.boton-salir { padding: 0.35rem 0.8rem; font-size: 0.82rem; }
+
+/* ---- Tarjeta de descarga del proyecto ---- */
+.tarjeta-descarga {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    border-left: 4px solid var(--verde);
+}
+.tarjeta-descarga h2 { margin-top: 0; }
+.tarjeta-descarga .boton-descarga { white-space: nowrap; font-size: 1rem; padding: 0.8rem 1.4rem; }
+
+/* Boton de descarga del manual */
+.boton-manual { background: var(--verde); }
+.tarjeta-acciones { display: flex; gap: 0.6rem; flex-wrap: wrap; }

@@ -1,0 +1,32 @@
+meta {
+  name: Eliminar Noticia (ADMIN)
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/api/noticias/18
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  ### Eliminar Noticia (DELETE) — Solo rol ADMIN
+
+  Borra definitivamente la noticia identificada por el ID de la URL.
+  Antes de correrlo, cambial el numero 18 por el ID de una noticia de prueba
+  (por ejemplo la que crea "Crear Noticia") para no borrar una real.
+
+  Respuestas:
+  - 204 No Content: borrada (sin cuerpo)
+  - 401: token ausente/vencido -> corre primero Auth/Login
+  - 403: el usuario del token no tiene rol ADMIN (encuestador o supervisor)
+  - 404: ese ID no existe
+
+  Flujo sugerido: Crear Noticia -> usar el 'id' del response 201 en esta URL
+  -> Expect 204 -> Listar Noticias confirma que desaparecio.
+}

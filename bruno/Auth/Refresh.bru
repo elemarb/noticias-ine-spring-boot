@@ -1,0 +1,34 @@
+meta {
+  name: Refresh (renovar access token)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/refresh
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "refreshToken": "{{refreshToken}}"
+  }
+}
+
+headers {
+  Content-Type: application/json
+}
+
+script:post-response {
+  // Rota los tokens: guarda el nuevo par para los proximos requests
+  bru.setEnvVar("accessToken", res.getBody().accessToken);
+  bru.setEnvVar("refreshToken", res.getBody().refreshToken);
+}
+
+docs {
+  ### Refresh
+
+  Canjea el `refreshToken` por un nuevo par access+refresh.
+  El refresh usado queda marcado `usado=1` (un solo uso). Si lo reusas, 401.
+}

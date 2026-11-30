@@ -1,0 +1,30 @@
+meta {
+  name: Obtener Noticia por ID
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/noticias/18
+  body: none
+  auth: none
+}
+
+docs {
+  ### Obtener Noticia por ID (INE)
+  
+  Consulta los detalles de una noticia específica mediante su identificador numérico en la URL.
+  
+  **Ejemplo de URL:**
+  `GET {{baseUrl}}/api/noticias/18`
+  
+  **Campos retornados:**
+  - `id`: Identificador numérico de la noticia.
+  - `titulo`: Título de la noticia.
+  - `contenido`: Resumen o contenido.
+  - `img`: Nombre del archivo o ruta de la imagen.
+  
+  **Respuestas:**
+  - `200 OK`: Noticia encontrada.
+  - `404 NOT FOUND`: Si el ID no existe en la base de datos.
+}

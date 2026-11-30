@@ -1,0 +1,46 @@
+meta {
+  name: Login (obtener JWT)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/login
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "usuario": "admin",
+    "password": "ClaveAdmin9!"
+  }
+}
+
+headers {
+  Content-Type: application/json
+}
+
+script:post-response {
+  // Guarda el token en una variable de entorno para reutilizarlo en los demas requests
+  bru.setEnvVar("accessToken", res.getBody().accessToken);
+  bru.setEnvVar("refreshToken", res.getBody().refreshToken);
+}
+
+docs {
+  ### Login (Clase 10)
+
+  Autentica un usuario de la tabla `admin` y devuelve:
+  - `accessToken`: JWT de acceso (dura 900s). Usarlo en los demas requests
+    como header `Authorization: Bearer <accessToken>`.
+  - `refreshToken`: de un solo uso, para `/refresh`.
+  - `roles`: ADMIN / SUPERVISOR / OPERADOR (segun `nivel`).
+
+  Este request AUTOGUARDA accessToken/refreshToken como variables de entorno
+  de Bruno: corralo primero y luego los demas (con Bearer {{accessToken}}) funcionan solos.
+
+  **Cuentas de prueba:**
+  - `admin / ClaveAdmin9!` (ADMIN)
+  - `supervisor / ClaveSuper9!` (SUPERVISOR)
+  - `encuestador / ClaveCampo9!` (OPERADOR)
+}

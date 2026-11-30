@@ -1,0 +1,18 @@
+# RabbitMQ local del proyecto (Clase 14 del curso)
+# Uso:  docker compose up -d     |   Consola: http://localhost:15672 (ine / IneRabbit2026Local)
+# La app Spring Boot ya apunta a este broker por defecto (ver application.properties).
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: ine-rabbitmq
+    ports:
+      - "5672:5672"    # AMQP: lo usa spring-rabbit
+      - "15672:15672"  # UI de administracion
+    environment:
+      RABBITMQ_DEFAULT_USER: ine
+      RABBITMQ_DEFAULT_PASS: IneRabbit2026Local
+    volumes:
+      - ine_rabbitmq_data:/var/lib/rabbitmq   # persistencia (los mensajes sobreviven a 'down')
+
+volumes:
+  ine_rabbitmq_data:

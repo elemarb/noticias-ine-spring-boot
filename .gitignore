@@ -1,0 +1,32 @@
+# ---- build / artefactos ----
+target/
+*.class
+HELP.md
+
+# ---- logs / crashes de JVM ----
+*.log
+hs_err_pid*
+replay_pid*
+
+# ---- datos de runtime (archivos subidos por el panel) ----
+uploads/
+
+# ---- IDEs ----
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.apt_generated/
+.factorypath
+.springBeans
+.sts4-cache/
+
+# ---- SO ----
+Thumbs.db
+.DS_Store
+
+# ---- respaldo local de la coleccion Bruno (no es fuente) ----
+bruno_bkp.zip
+bruno.zip

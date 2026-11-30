@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- Vista LISTAR (Read) del CRUD de noticias: templates/noticias/lista.html -->
+<html lang="es">
+<head th:replace="~{fragments/plantilla :: cabecera('Noticias')}"></head>
+<body>
+
+<div th:replace="~{fragments/plantilla :: navegacion('noticias')}"></div>
+
+<main class="contenedor">
+
+    <div th:replace="~{fragments/plantilla :: mensajes}"></div>
+
+    <header class="cabecera-seccion">
+        <div>
+            <h1>📰 Gestión de Noticias</h1>
+            <p class="subtitulo">
+                <span th:text="${#lists.isEmpty(noticias)} ? 'Sin resultados' : |${#lists.size(noticias)} noticia(s)|"></span>
+                <span th:if="${consulta != ''}" th:text="| — filtro: «${consulta}»|"></span>
+            </p>
+        </div>
+        <a class="boton boton-primario" th:href="@{/noticias/nuevo}">＋ Nueva noticia</a>
+    </header>
+
+    <!-- Filtro de búsqueda: GET a la misma ruta con parámetro ?q= -->
+    <form class="buscador" method="get" th:action="@{/noticias}">
+        <input type="search" name="q" th:value="${consulta}"
+               placeholder="Buscar noticia por título...">
+        <button class="boton" type="submit">Buscar</button>
+        <a class="boton boton-secundario" th:href="@{/noticias}" th:if="${consulta != ''}">✕ Limpiar</a>
+    </form>
+
+    <div class="caja-tabla">
+        <table class="tabla">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Resumen</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th class="col-acciones">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- th:each recorre la lista enviada por el controlador (Model 'noticias') -->
+            <tr th:each="n : ${noticias}">
+                <td class="celda-id" th:text="${n.id}"></td>
+                <td class="celda-titulo">
+                    <a th:href="@{/noticias/{id}(id=${n.id})}" th:text="${n.titulo}"></a>
+                </td>
+                <!-- #strings.abbreviate recorta el texto largo; contenidoSinHtml quita las
+                     etiquetas del editor WYSIWYG para que en la tabla se vea solo texto -->
+                <td class="celda-resumen"
+                    th:text="${#strings.abbreviate(n.contenidoSinHtml, 90)}"></td>
+                <td th:text="${n.fecha}"></td>
+                <td>
+                    <span class="badge"
+                          th:classappend="${n.sw == 1} ? 'badge-activo' : 'badge-inactivo'"
+                          th:text="${n.sw == 1} ? 'Visible' : 'Oculto'"></span>
+                </td>
+                <td class="celda-acciones">
+                    <a class="enlace-accion" title="Ver detalle"
+                       th:href="@{/noticias/{id}(id=${n.id})}">👁 Ver</a>
+                    <a class="enlace-accion" title="Editar registro"
+                       th:href="@{/noticias/{id}/editar(id=${n.id})}">✏️ Editar</a>
+                    <!-- El DELETE viaja como POST (los <form> HTML no soportan DELETE nativo).
+                         Solo ADMIN lo ve; el servidor igual lo exige aunque alguien_forje el form -->
+                    <form class="inline" method="post" sec:authorize="hasRole('ADMIN')"
+                          th:action="@{/noticias/{id}/eliminar(id=${n.id})}"
+                          onsubmit="return confirm('¿Eliminar definitivamente esta noticia?');">
+                        <button type="submit" class="enlace-accion peligro" title="Eliminar">🗑 Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            <!-- Mensaje cuando la tabla queda vacía -->
+            <tr th:if="${#lists.isEmpty(noticias)}">
+                <td class="vacio" colspan="6">
+                    No hay noticias que coincidan.
+                    <a th:href="@{/noticias/nuevo}">Crea la primera</a>.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</main>
+
+<footer th:replace="~{fragments/plantilla :: pie}"></footer>
+</body>
+</html>

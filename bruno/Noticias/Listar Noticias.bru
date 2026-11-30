@@ -1,0 +1,26 @@
+meta {
+  name: Listar Noticias
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/noticias
+  body: none
+  auth: none
+}
+
+docs {
+  ### Listar Noticias Públicas (INE)
+  
+  Retorna la lista de noticias de la base de datos `ine` (tabla `noticias`).
+  
+  **Campos retornados:**
+  - `titulo`: Título de la noticia.
+  - `contenido`: Resumen o descripción.
+  - `img`: Nombre o ruta de la imagen.
+  
+  **Respuesta esperada:**
+  - Código HTTP: 200 OK
+  - Formato: JSON (Array de objetos)
+}

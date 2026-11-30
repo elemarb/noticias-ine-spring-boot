@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- Vista DETALLE (Read completo) de una noticia: templates/noticias/detalle.html -->
+<html lang="es">
+<head th:replace="~{fragments/plantilla :: cabecera('Detalle noticia')}"></head>
+<body>
+
+<div th:replace="~{fragments/plantilla :: navegacion('noticias')}"></div>
+
+<main class="contenedor">
+
+    <div th:replace="~{fragments/plantilla :: mensajes}"></div>
+
+    <header class="cabecera-seccion">
+        <div>
+            <h1 th:text="${noticia.titulo}">Título de la noticia</h1>
+            <p class="subtitulo">
+                Noticia <span th:text="'#' + ${noticia.id}"></span>
+                · Publicada el <span th:text="${noticia.fecha} ?: '—'"></span>
+                · <span class="badge"
+                        th:classappend="${noticia.sw == 1} ? 'badge-activo' : 'badge-inactivo'"
+                        th:text="${noticia.sw == 1} ? 'Visible' : 'Oculto'"></span>
+            </p>
+        </div>
+        <div class="botonera">
+            <a class="boton" th:href="@{/noticias/{id}/editar(id=${noticia.id})}">✏️ Editar</a>
+            <a class="boton boton-secundario" th:href="@{/noticias}">← Volver</a>
+        </div>
+    </header>
+
+    <article class="tarjeta detalle-noticia">
+        <!-- Miniatura: se intenta cargar la imagen; si falla se oculta sola (onerror) -->
+        <img class="detalle-img" th:if="${noticia.img != null and !noticia.img.isEmpty()}"
+             th:src="${noticia.img}" th:alt="|Imagen: ${noticia.img}|"
+             onerror="this.style.display='none'">
+
+        <h2>Resumen</h2>
+        <!--
+          th:utext (unescaped): el contenido ahora puede traer HTML del editor WYSIWYG
+          (negritas, listas, enlaces...). Con th:text se verían las etiquetas crudas.
+          La clase .contenido-web da estilo de artículo y respeta saltos de línea del
+          texto plano antiguo heredado de la base de datos.
+        -->
+        <div class="contenido-web" th:utext="${noticia.contenido}"></div>
+
+        <!-- El texto heredado de la web del INE ya trae HTML (<p style=...>, spans,
+             tablas de cuadros estadísticos...). Se muestra en una 'ficha de datos':
+             panel con cabecera, scroll horizontal y contador de tablas/filas. -->
+        <section class="panel-datos">
+            <header class="panel-datos-cabecera">
+                <h2>📄 Cuerpo de la noticia</h2>
+                <span class="panel-datos-resumen"></span>
+            </header>
+            <div class="panel-datos-cuerpo">
+                <div class="contenido-web" th:utext="${noticia.texto}"></div>
+                <p class="subtitulo" th:if="${noticia.texto == null or noticia.texto.isEmpty()}">
+                    Esta noticia no tiene texto completo cargado.
+                    <a th:href="@{/noticias/{id}/editar(id=${noticia.id})}">Redactarlo con el editor</a>.
+                </p>
+            </div>
+        </section>
+
+        <dl class="definiciones">
+            <dt>Imagen</dt><dd th:text="${noticia.img} ?: '—'"></dd>
+            <dt>Enlace</dt>
+            <dd>
+                <a th:if="${noticia.enlace != null and !noticia.enlace.isEmpty()}"
+                   th:href="${noticia.enlace}" th:text="${noticia.enlace}"
+                   target="_blank" rel="noopener"></a>
+                <span th:unless="${noticia.enlace != null and !noticia.enlace.isEmpty()}">—</span>
+            </dd>
+            <dt>Archivo</dt><dd th:text="${noticia.archivo} ?: '—'"></dd>
+            <dt>Carpeta</dt><dd th:text="${noticia.carpeta} ?: '—'"></dd>
+            <dt>Banderas técnicas (sw · band · etiq · ende · ods · odsnew)</dt>
+            <dd th:text="|${noticia.sw} · ${noticia.band} · ${noticia.etiq} · ${noticia.ende} · ${noticia.ods} · ${noticia.odsnew}|"></dd>
+        </dl>
+
+        <!-- "Zona sensible": solo usuarios con rol ADMIN la ven (el servidor
+             igualmente valida el rol si alguien envia el POST a mano) -->
+        <div class="zona-peligro" sec:authorize="hasRole('ADMIN')">
+            <h3>⚠️ Zona sensible</h3>
+            <form method="post" th:action="@{/noticias/{id}/eliminar(id=${noticia.id})}"
+                  onsubmit="return confirm('¿Eliminar definitivamente esta noticia? Esta acción no se puede deshacer.');">
+                <button type="submit" class="boton boton-peligro">🗑 Eliminar esta noticia</button>
+            </form>
+        </div>
+    </article>
+
+</main>
+
+<footer th:replace="~{fragments/plantilla :: pie}"></footer>
+
+<!-- Ficha de datos: contador de tablas/filas (fragmento reutilizable, sin librerías) -->
+<script th:replace="~{fragments/plantilla :: fichaScript}"></script>
+</body>
+</html>

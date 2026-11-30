@@ -1,0 +1,34 @@
+meta {
+  name: Obtener Noticia Inexistente (404)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/noticias/2
+  body: none
+  auth: none
+}
+
+docs {
+  ### Probar Recurso Inexistente (HTTP 404)
+  
+  Prueba la respuesta cuando se solicita un ID que no existe en la base de datos (por ejemplo, el ID 2).
+  
+  **URL:**
+  `GET {{baseUrl}}/api/noticias/2`
+  
+  **Respuesta esperada según Clase 8 (ProblemDetail RFC 7807):**
+  - Código HTTP: `404 Not Found`
+  - Formato JSON con campos:
+    ```json
+    {
+      "type": "about:blank",
+      "title": "Recurso No Encontrado",
+      "status": 404,
+      "detail": "No se encontró ninguna noticia con el ID: 2",
+      "instance": "/api/noticias/2",
+      "timestamp": "..."
+    }
+    ```
+}

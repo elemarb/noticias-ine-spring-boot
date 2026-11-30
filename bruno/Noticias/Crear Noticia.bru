@@ -1,0 +1,49 @@
+meta {
+  name: Crear Noticia
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/noticias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "titulo": "Nuevo Censo Agropecuario Nacional 2026",
+    "contenido": "El Instituto Nacional de Estadística (INE) inicia el operativo de recolección de datos en los 17 departamentos.",
+    "texto": "Texto completo y detallado del operativo censal con especificaciones de los cuestionarios y fechas de visita.",
+    "img": "censo_agropecuario_2026.jpg",
+    "fecha": "2026-11-23"
+  }
+}
+
+docs {
+  ### Crear Noticia (POST)
+  
+  Registra una nueva noticia en la base de datos `ine` (tabla `noticias`).
+  
+  **Campos obligatorios:**
+  - `titulo` (texto)
+  - `contenido` (resumen)
+  - `img` (nombre de archivo de imagen)
+  
+  **Campos opcionales:**
+  - `texto` (si no se envía, se completa con el contenido)
+  - `fecha` (si no se envía, toma la fecha actual del sistema)
+  
+  **Respuesta esperada:**
+  - Código: `201 Created`
+  - Encabezado `Location`: `/api/noticias/{id}`
+  - Cuerpo: Objeto JSON con el nuevo ID generado.
+}
