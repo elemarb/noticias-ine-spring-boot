@@ -6,10 +6,7 @@ uploads/
 .github/
 .idea/
 .vscode/
-manual/*.pdf
 *.zip
 *.log
 hs_err_pid*
 demo/
-bruno_bkp.zip
-bruno.zip
