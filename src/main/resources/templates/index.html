@@ -50,14 +50,19 @@
             <p>El código fuente está publicado en el repositorio Git del proyecto
                (con su <code>README</code> y la carpeta <code>docs/</code>: arquitectura,
                decisiones de diseño y guía de despliegue). Acá tenés el manual de
-               desarrollo online y el ZIP con el PDF, la guía de ejecución, la
-               colección Bruno y el SQL de JWT.</p>
+               desarrollo online, la guía de ejecución, la colección Bruno (lista para
+               abrir en Bruno y probar la API) y la consola de colas de RabbitMQ.</p>
         </div>
         <div class="tarjeta-acciones">
             <a class="boton boton-manual" th:href="@{/manual}" target="_blank" rel="noopener">📖 Ver Documentación</a>
-            <a class="boton boton-secundario" th:href="@{/manual/descargar}">📥 Descargar Documentación (ZIP)</a>
+            <a class="boton boton-secundario" th:href="@{/manual/descargar}">📦 Descargar Documentación (ZIP)</a>
+            <a class="boton boton-secundario" th:href="@{/bruno/descargar}">🧪 Descargar Bruno (ZIP)</a>
+            <a class="boton boton-descarga" th:href="${consolaRabbit}" target="_blank" rel="noopener">🐇 Consola RabbitMQ</a>
             <a class="boton boton-descarga" href="https://github.com/elemarb/noticias-ine-spring-boot" target="_blank" rel="noopener">💻 Repositorio (GitHub)</a>
         </div>
+        <p class="descarga-nota">Acceso a la consola de colas: usuario <code>ine</code> ·
+           contraseña <code>IneRabbit2026Local</code>. La colección Bruno se descarga ya
+           apuntando a <strong>este servidor</strong> (<code th:text="${baseUrl}">este servidor</code>).</p>
     </section>
 
 </main>

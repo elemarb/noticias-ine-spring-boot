@@ -2,6 +2,16 @@
 
 Esta carpeta contiene la colección lista para abrirse en el cliente API **Bruno**.
 
+## Cómo conseguirla (2 caminos)
+
+1. **Desde el panel (recomendado)**: abrí el sistema → tarjeta de documentación →
+   **"🧪 Descargar Bruno (ZIP)"**. El ZIP ya sale con el `baseUrl` **reescrito a la
+   instancia desde la que descargás**: si lo bajás de la nube apunta a
+   `https://noticias-ine-spring-boot-production.up.railway.app`; si lo bajás del panel
+   local, a la IP de la red. Descomprimí y **"Open Collection"** — no hay que editar nada.
+2. **Desde el repositorio**: clonalo y abrí la carpeta `bruno/` (el `baseUrl` del repo
+   apunta a la LAN del autor; para otros casos ajustalo como se explica abajo).
+
 ## Configuración: `baseUrl` = IP de red del servidor
 
 El endpoint base apunta a la **IP LAN de la máquina que corre la app**

@@ -130,6 +130,9 @@ h2 { margin: 1.25rem 0 0.5rem; font-size: 1.15rem; color: var(--azul-medio); }
 }
 .tarjeta-acciones { margin-top: auto; padding-top: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
+.descarga-nota { font-size: .85rem; color: #6b7280; margin-top: .9rem; }
+.descarga-nota code { background: #f3f4f6; padding: .05rem .3rem; border-radius: 4px; }
+
 .tarjeta-error { text-align: center; padding: 3rem 1.5rem; }
 
 .enlaces-api { padding-left: 1.2rem; }

@@ -29,7 +29,7 @@ COPY --from=build /workspace/target/demo-0.0.1-SNAPSHOT.jar app.jar
 COPY manual/MANUAL-DE-DESARROLLO.html manual/MANUAL-DE-DESARROLLO.pdf manual/
 COPY README.md PARA-COMPANEROS.md ./
 COPY docs/ docs/
-COPY bruno/README.md bruno/
+COPY bruno/ bruno/
 COPY src/main/resources/sql/jwt_schema.sql src/main/resources/sql/
 
 # Mismo criterio horario que en desarrollo local

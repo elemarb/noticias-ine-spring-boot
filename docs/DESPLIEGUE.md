@@ -186,6 +186,9 @@ App service → **Settings → Networking → Generate Domain** (tipo
 - `https://<dominio>/api/noticias` → JSON público (orden `id DESC`).
 - `POST` una noticia desde Swagger/Bruno → 201 y figura al recargar.
   (Ojo: el firewall del navegador mixto — si Bruno usa `http://`, cambialo a `https://`.)
+- Del propio dashboard se descargan **Documentación (ZIP)** y **Bruno (ZIP)** — este
+  último con `baseUrl` reescrito automáticamente a la URL de la nube. Y el botón
+  **Consola RabbitMQ** lleva directo al management de colas.
 
 ### 8.5 RabbitMQ en la nube (DEPLEGADO)
 
