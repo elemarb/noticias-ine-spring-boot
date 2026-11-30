@@ -1,0 +1,15 @@
+# Nada de esto debe entrar al contexto de build de Docker
+target/
+uploads/
+.git/
+.gitignore
+.github/
+.idea/
+.vscode/
+manual/*.pdf
+*.zip
+*.log
+hs_err_pid*
+demo/
+bruno_bkp.zip
+bruno.zip

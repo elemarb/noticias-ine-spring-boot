@@ -62,6 +62,7 @@ docker compose up -d
 
 ```
 ├── pom.xml                  dependencias (Spring Boot 4.2, Java 21)
+├── Dockerfile               imagen para nube (Railway detecta y despliega)
 ├── docker-compose.yml       broker RabbitMQ (docker compose up -d)
 ├── base-de-datos/           dump MySQL con datos de ejemplo
 ├── bruno/                   colección de requests de la API (con login JWT)

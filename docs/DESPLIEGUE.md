@@ -137,3 +137,63 @@ Idealmente como servicio (NSSM/systemd) con variables de entorno definidas a niv
 | 401 en todo | token vencido (900 s) | re-run del Login en Bruno (el script re-nueva variables) |
 | `Port 8080 already in use` | JVM huérfana | `Get-NetTCPConnection -LocalPort 8080` → matar PID, o otro `server.port` |
 | App "cuelga y revive" al editar código | hot-reload de devtools | normal en dev; en producción el jar no incluye devtools |
+
+## 8. Despliegue en la nube: Railway (GitHub → build automático → URL pública)
+
+Pipeline: cada `git push` a `main` → Railway reconstruye y redepliega solo.
+Requiere cuenta en **railway.app** (se entra con GitHub) y un plan activo
+(el mínimo cobra por uso real; la app es chica).
+
+### 8.1 Conectar el repositorio
+
+1. railway.app → **New Project** → **Deploy from GitHub repo** →
+   seleccionar `elemarb/noticias-ine-spring-boot`
+   (si aparece el botón, instalar la app "Railway" en el repo — es el permiso de lectura).
+2. Railway detecta el **`Dockerfile`** de la raíz y compila con él:
+   etapa 1 `maven package`, etapa 2 imagen final solo JRE 21.
+3. Esperar el build (~2–4 min la primera vez, cachea dependencias después).
+
+### 8.2 Base de datos (servicio MySQL de Railway)
+
+1. En el lienzo del proyecto: **+** → **Database** → **MySQL** (oficial).
+2. No hay que armar `DB_URL`: `application.properties` ya lee las variables
+   `MYSQLHOST / MYSQLPORT / MYSQLDATABASE / MYSQLUSER / MYSQLPASSWORD`
+   que Railway inyecta a los servicios del proyecto.
+3. La base nace **vacía** — importar `base-de-datos/ine_demo.sql` (tablas + datos):
+   - MySQL service → **Settings → Networking → Public Networking → Generate TCP proxy** (temporal).
+   - Desde tu PC (con el cliente mysql de XAMPP):
+     ```powershell
+     C:\xampp\mysql\bin\mysql.exe --host=<host-publico> --port=<puerto> --user=root --password="<MYSQLPASSWORD>" <base> -e "source base-de-datos/ine_demo.sql"
+     ```
+     (los valores exactos están en la pestaña **Variables** del servicio MySQL)
+   - **Desactivar el proxy público** al terminar (volver a red privada).
+
+### 8.3 Variables del servicio app (tab Variables)
+
+| Variable | Valor |
+|---|---|
+| `JWT_SECRETO` | aleatorio ≥32 bytes — **distinto al de desarrollo**, así un token de un ambiente no sirve en el otro |
+| `APPLICATION_BASE_URL` | `https://<dominio>` (el del paso 8.4) |
+| `MAIL_ENABLED` | `false` (no hay SMTP; el aviso por correo queda solo local) |
+
+### 8.4 URL pública y verificación
+
+App service → **Settings → Networking → Generate Domain** (tipo
+`<nombre>.up.railway.app`). Verificar:
+
+- `https://<dominio>/login` → 200 y formulario, login `admin / ClaveAdmin9!`
+  → dashboard con datos del dump.
+- `https://<dominio>/api/noticias` → JSON público (orden `id DESC`).
+- `POST` una noticia desde Swagger/Bruno → 201 y figura al recargar.
+  (Ojo: el firewall del navegador mixto — si Bruno usa `http://`, cambialo a `https://`.)
+
+### 8.5 Notas del diseño en la nube
+
+- **RabbitMQ no existe en Railway por defecto**: sin broker el producer loguea WARN y
+  la noticia se crea igual — degradación amable ya probada en local. Si se quiere el
+  aviso también en la nube: agregar un segundo servicio con imagen `rabbitmq:3.13-management`
+  (custom Docker), crear usuario a mano y setear `RABBITMQ_HOST/USER/PASS` + `MAIL_ENABLED=true`.
+- El puerto HTTP lo fija Railway con `PORT`; la app ya hace `server.port=${PORT:8080}`.
+- `uploads/` en la nube es efímero (se pierde al redeploy): las imágenes de noticias son
+  URLs externas, así que no afecta.
+- Costo: MySQL + app corren 24/7; con el plan básico es uso medido (unos pocos $/mes).
