@@ -45,6 +45,10 @@ docker compose up -d
 | Swagger | `http://localhost:8080/swagger-ui.html` | — |
 | Consola RabbitMQ | `http://localhost:15672` | `ine / IneRabbit2026Local` |
 
+> ⚠️ Estas credenciales aplican **solo a tu ejecución local** con este dump.
+> La instancia desplegada en la nube usa contraseñas distintas (rotadas):
+> compartirlas aquí sería entregar el sistema vivo.
+
 > Requisitos: JDK 21 · MySQL/MariaDB en 3306 · Docker Desktop (opcional, para las colas).
 > Guía completa de ejecución y problemas frecuentes: **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**.
 
