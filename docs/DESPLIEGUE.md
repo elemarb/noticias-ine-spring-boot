@@ -187,13 +187,26 @@ App service → **Settings → Networking → Generate Domain** (tipo
 - `POST` una noticia desde Swagger/Bruno → 201 y figura al recargar.
   (Ojo: el firewall del navegador mixto — si Bruno usa `http://`, cambialo a `https://`.)
 
-### 8.5 Notas del diseño en la nube
+### 8.5 RabbitMQ en la nube (DEPLEGADO)
 
-- **RabbitMQ no existe en Railway por defecto**: sin broker el producer loguea WARN y
-  la noticia se crea igual — degradación amable ya probada en local. Si se quiere el
-  aviso también en la nube: agregar un segundo servicio con imagen `rabbitmq:3.13-management`
-  (custom Docker), crear usuario a mano y setear `RABBITMQ_HOST/USER/PASS` + `MAIL_ENABLED=true`.
-- El puerto HTTP lo fija Railway con `PORT`; la app ya hace `server.port=${PORT:8080}`.
+El broker también corre en Railway, como servicio desde imagen **`rabbitmq:3.13-management`**:
+- **AMQP interno**: `rabbitmq.railway.internal:5672` (la app lo lee vía `RABBITMQ_HOST/PORT`).
+- **Consola web pública**: `https://rabbitmq-production-0bde49b7.up.railway.app` → login
+  `ine / IneRabbit2026Local`. Desde ahí se ven en vivo las colas `noticias.creada` y
+  `noticias.creada.dlq`, los contadores publish/deliver/ack y el exchange `noticias.exchange`
+  (todo se auto-declara al arrancar la app, como en local).
+- **Ciclo verificado**: `POST /api/noticias` → `201`; la management API reporta
+  `consumers=1, publish=1, deliver=1, ack=1, ready=0` y DLQ vacía.
+
+**Aviso por correo**: para que la cola se comporte limpio en la demo, `MAIL_ENABLED=false`
+en Railway (no hay SMTP configurado ahí). El mensaje **sí** se publica y se consume (eso es
+lo que demuestra RabbitMQ); solo se omite el envío final del mail. Si algún día se quiere el
+correo real en la nube, hay que definir un SMTP (`SMTP_HOST/PORT/USER/PASS`) y poner
+`MAIL_ENABLED=true`; un fallo de envío mandaría el mensaje a la DLQ tras 3 reintentos.
+
+- El puerto HTTP de la app lo fija Railway con `PORT` (la app hace `server.port=${PORT:8080}`).
 - `uploads/` en la nube es efímero (se pierde al redeploy): las imágenes de noticias son
   URLs externas, así que no afecta.
-- Costo: MySQL + app corren 24/7; con el plan básico es uso medido (unos pocos $/mes).
+- Costo: app + RabbitMQ + MySQL corren; con el plan básico/trial es uso medido.
+  **Nota trial**: limita conexiones públicas simultáneas (~5); para el caso (lo ve una sola
+  persona) alcanza, pero si se usa en vivo hay que pasar al plan Hobby (USD 5/mes).

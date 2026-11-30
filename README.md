@@ -45,6 +45,21 @@ docker compose up -d
 | Swagger | `http://localhost:8080/swagger-ui.html` | — |
 | Consola RabbitMQ | `http://localhost:15672` | `ine / IneRabbit2026Local` |
 
+## Instancia desplegada (Railway)
+
+El proyecto y su broker corren en la nube; se accede desde cualquier lugar, sin instalación:
+
+| Acceso | URL pública | Credenciales |
+|---|---|---|
+| Panel + API + Swagger | `https://noticias-ine-spring-boot-production.up.railway.app` | mismas de dev (arriba) |
+| Consola RabbitMQ (colas en vivo) | `https://rabbitmq-production-0bde49b7.up.railway.app` | `ine / IneRabbit2026Local` |
+
+Crear una noticia (panel o `POST /api/noticias`) publica el evento `noticia.creada` en la cola;
+el consumidor lo procesa y la consola RabbitMQ muestra los contadores `publish/deliver/ack` en
+vivo. El aviso por correo está desactivado en la nube (`MAIL_ENABLED=false`, sin SMTP), pero el
+flujo de mensajería —que es lo que demuestra RabbitMQ— funciona de punta a punta.
+Guía completa: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) §8.
+
 > Requisitos: JDK 21 · MySQL/MariaDB en 3306 · Docker Desktop (opcional, para las colas).
 > Guía completa de ejecución y problemas frecuentes: **[docs/DESPLIEGUE.md](docs/DESPLIEGUE.md)**.
 
