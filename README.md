@@ -71,6 +71,7 @@ Guía completa: [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) §8.
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Capas, modelo de datos, cadenas de seguridad, topología de colas, flujos de request |
 | [docs/DECISIONES.md](docs/DECISIONES.md) | Decisiones de diseño (ADRs): qué se eligió, qué alternativas se descartaron y por qué |
 | [docs/DESPLIEGUE.md](docs/DESPLIEGUE.md) | Guía de despliegue local, en LAN y consideraciones de producción |
+| [docs/docu_tecnica.md](docs/docu_tecnica.md) / [.pdf](docs/docu_tecnica.pdf) | Documentación técnica formal (entrega): arquitectura, datos, API, seguridad, mensajería, pruebas y variables |
 | [PARA-COMPANEROS.md](PARA-COMPANEROS.md) | Guía corta para correr el proyecto en otra PC |
 | [manual/MANUAL-DE-DESARROLLO.pdf](manual/MANUAL-DE-DESARROLLO.pdf) | Manual narrativo: cómo se construyó el proyecto, fase por fase, con el código real |
 

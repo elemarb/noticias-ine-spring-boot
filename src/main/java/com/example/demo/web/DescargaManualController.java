@@ -53,7 +53,9 @@ public class DescargaManualController {
             new String[]{"README.md", "docs/README.md"},
             new String[]{"docs/ARQUITECTURA.md", "docs/ARQUITECTURA.md"},
             new String[]{"docs/DECISIONES.md", "docs/DECISIONES.md"},
-            new String[]{"docs/DESPLIEGUE.md", "docs/DESPLIEGUE.md"});
+            new String[]{"docs/DESPLIEGUE.md", "docs/DESPLIEGUE.md"},
+            new String[]{"docs/docu_tecnica.md", "docs/docu_tecnica.md"},
+            new String[]{"docs/docu_tecnica.pdf", "docs/docu_tecnica.pdf"});
 
     /**
      * Ruta: GET /manual
