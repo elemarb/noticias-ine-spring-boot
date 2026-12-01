@@ -1,5 +1,6 @@
 # Regenera docu_tecnica.pdf a partir de docu_tecnica.md
-# Pipeline: marked (markdown -> HTML) + plantilla CSS propia + Edge headless (HTML -> PDF)
+# Pipeline: marked (markdown -> HTML) + post-proceso de bloques mermaid +
+#           mermaid.js (CDN) + Edge headless (HTML -> PDF, con JS ejecutado)
 # Ejecutar:  powershell -ExecutionPolicy Bypass -File docs\generar-docu-pdf.ps1
 $ErrorActionPreference = "Stop"
 $raiz = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -18,7 +19,19 @@ npx -y marked --gfm -i "$md" -o "$html.body.tmp" 2>$null | Out-Null
 $body = Get-Content "$html.body.tmp" -Raw -Encoding UTF8
 Remove-Item "$html.body.tmp" -Force
 
-Write-Host "2) Envoltorio HTML con estilos..."
+# marked deja los blo ```mermaid como <pre><code class="language-mermaid">...
+# mermaid.js necesita <pre class="mermaid">...</pre> con el texto SIN escapar
+$before = ([regex]::Matches($body, 'class="language-mermaid"')).Count
+$body = [regex]::Replace($body, '<pre><code class="language-mermaid">([\s\S]*?)</code></pre>', {
+    param($m)
+    $codigo = $m.Groups[1].Value
+    $codigo = $codigo -replace '&lt;','<' -replace '&gt;','>' -replace '&quot;','"' -replace '&#39;',"'" -replace '&amp;','&'
+    "<pre class=`"mermaid`">$codigo</pre>"
+})
+$after = ([regex]::Matches($body, '<pre class="mermaid">')).Count
+Write-Host ("   bloques mermaid convertidos: $before -> $after")
+
+Write-Host "2) Envoltorio HTML con estilos + mermaid..."
 $css = @"
 @page { size: A4; margin: 18mm 16mm; }
 * { box-sizing: border-box; }
@@ -30,6 +43,9 @@ h3 { font-size: 12pt; color: #374151; }
 code { background: #f3f4f6; border-radius: 4px; padding: .08rem .32rem; font-family: Consolas, monospace; font-size: 92%; }
 pre { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: .7rem .9rem; overflow: hidden; }
 pre code { background: transparent; color: inherit; padding: 0; font-size: 8.2pt; line-height: 1.35; white-space: pre; }
+pre.mermaid { background: #ffffff; color: #1f2937; border: 1px solid #e5e7eb; text-align: center;
+              padding: .8rem; overflow: visible; }
+pre.mermaid svg { max-width: 100%; height: auto; }
 table { border-collapse: collapse; width: 100%; margin: .6rem 0 1rem; font-size: 9.4pt; }
 th { background: #166534; color: #fff; text-align: left; padding: .35rem .5rem; }
 td { border: 1px solid #d1d5db; padding: .32rem .5rem; vertical-align: top; }
@@ -48,13 +64,25 @@ pre, table, blockquote { page-break-inside: avoid; }
 <html lang="es"><head><meta charset="utf-8"><title>Documentacion Tecnica — Sistema de Noticias INE</title>
 <style>$css</style></head><body>
 $body
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    sequence:  { useMaxWidth: true },
+    er:        { useMaxWidth: true },
+    themeVariables: { fontSize: '13px', fontFamily: 'Segoe UI, sans-serif' } });
+  window.DOCU_MERMAID_DONE = false;
+  window.addEventListener('load', function () {
+    setTimeout(function () { window.DOCU_MERMAID_DONE = document.querySelectorAll('pre.mermaid svg').length; }, 3500);
+  });
+</script>
 </body></html>
 "@ | Set-Content -Path $html -Encoding UTF8
 
-Write-Host "3) HTML -> PDF (Edge headless)..."
+Write-Host "3) HTML -> PDF (Edge headless, presupuesta tiempo para el render de mermaid)..."
 if (Test-Path $pdf) { Remove-Item $pdf -Force }
 Start-Process -FilePath $edge -Wait -ArgumentList @(
-  '--headless=new','--disable-gpu','--no-pdf-header-footer','--virtual-time-budget=4000',
+  '--headless=new','--disable-gpu','--no-pdf-header-footer','--virtual-time-budget=20000',
   "--print-to-pdf=$pdf", "file:///$($html.Replace('\','/'))"
 )
 

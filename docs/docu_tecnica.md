@@ -43,37 +43,33 @@ El sistema se distribuye de tres formas: **repositorio Git público** (código +
 
 ## 2. Arquitectura del Sistema
 
+```mermaid
+flowchart TD
+    B1["Navegador (panel HTML)"] -->|"sesión + CSRF"| S2
+    B2["Bruno / Swagger / clientes API"] -->|"JWT Bearer"| S1
+    subgraph APP["Spring Boot 4.2 (:8080)"]
+        S1["Cadena de seguridad 1 · /api/**\nSTATELESS + JwtAuthFilter (CSRF off)"] --> C1["controller/\nAuthController · NoticiaController"]
+        S2["Cadena de seguridad 2 · panel\nform-login + sesión + CSRF"] --> W1["web/\nHomeController · NoticiaWebController\nDescargaManualController"]
+        C1 --> SV["service/\nNoticiaService (negocio + orden id DESC)"]
+        W1 --> SV
+        SV --> SAN["util/SanitizadorHtml (OWASP XSS)"]
+        SV --> PE["service/NoticiaEventosService\n(productor AMQP)"]
+        RP["listener/NoticiaAvisoListener\n(consumidor)"] --> MS["service/MailService"]
+    end
+    SV --> JPA["repository/ Spring Data JPA"]
+    JPA --> DB[("MySQL / MariaDB :3306\nnoticias · admin · jwt_refresh_token")]
+    PE -->|"AMQP · JSON\nnoticia.creada"| RMQ["RabbitMQ :5672\nnoticias.exchange → noticias.creada"]
+    RMQ -->|"consume + ack"| RP
+    MS -->|"JavaMailSender"| SMTP["SMTP :25\n(dev: Papercut)"]
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                    Spring Boot 4.2 (:8080)                      │
-│                                                                 │
-│  Cadena de seguridad 1 (@Order 1)      Cadena 2 (@Order 2)      │
-│  /api/**  · STATELESS · JWT Bearer     resto de URLs            │
-│  · JwtAuthFilter                       · form-login + sesión    │
-│  · CORS a orígenes locales             · CSRF habilitado        │
-│  · errores JSON 401/403                · plantilla /login       │
-│                                                                 │
-│  controller/  AuthController          web/  HomeController       │
-│  (REST JSON)  NoticiaController       (MVC) NoticiaWebController │
-│                                         ·   DescargaManualCtrl   │
-│            └──────────┬───────────────────┘                     │
-│                       ▼                                         │
-│  service/   NoticiaService (negocio + saneado)                  │
-│             NoticiaEventosService (productor AMQP)              │
-│             MailService (plantilla HTML + JavaMailSender)       │
-│                       ▼                                         │
-│  repository/ Spring Data JPA (NoticiaRepository,                │
-│              UsuarioRepository, RefreshTokenRepository)         │
-└───────┬───────────────────────┬─────────────────────┬───────────┘
-        ▼                       ▼                     ▼
-┌──────────────┐    ┌────────────────────┐   ┌──────────────────┐
-│ MySQL/MariaDB│    │ RabbitMQ (AMQP)    │   │ SMTP             │
-│ 3306         │    │ 5672 AMQP          │   │ (Papercut local) │
-│ noticias     │    │ 15672 consola      │   └──────────────────┘
-│ admin        │    └─────────┬──────────┘
-│ jwt_refresh… │              ▼
-└──────────────┘    listener/ NoticiaAvisoListener
-                    (consume noticias.creada → MailService)
+
+```mermaid
+flowchart LR
+    subgraph NUBE["Railway (producción de la demo)"]
+        APPN["App (imagen Docker multi-etapa)"] --- MYSQL[("MySQL oficial")]
+        APPN --- RABBIT["rabbitmq:3.13-management\nconsola 15672 pública"]
+    end
+    GH["GitHub\n elemarb/noticias-ine-spring-boot"] -->|"push → build → deploy"| APPN
 ```
 
 ### Estilo arquitectónico
@@ -202,43 +198,53 @@ proyecto-spring-boot/
 
 ## 5. Modelo de Datos
 
-Esquema **heredado** del sistema anterior (espejo exacto en entidades JPA, `ddl-auto=none`). Columnas reales:
+Esquema **heredado** del sistema anterior (espejo exacto en entidades JPA, `ddl-auto=none`). Las dos primeras tablas preexisten; `jwt_refresh_token` es la única de nueva creación:
 
+```mermaid
+erDiagram
+    ADMIN {
+        int id PK
+        varchar usuario "15, NOT NULL"
+        varchar pass "250: b64(SHA-256) legado o bcrypt"
+        int nivel "1/2/3 -> roles acumulativos"
+        int sw "habilitacion"
+        int active "habilitacion"
+        varchar nombre "60"
+        varchar apellido "60"
+        varchar correo "60"
+    }
+    NOTICIAS {
+        int id PK
+        text titulo "NOT NULL"
+        text contenido "NOT NULL"
+        text texto "NOT NULL"
+        varchar img "200, NOT NULL"
+        varchar fecha "10 (fecha como texto)"
+        int sw "visible 0/1"
+        text enlace
+        varchar archivo "200"
+        varchar carpeta "200"
+        int band
+        int etiq
+        int ende
+        int ods
+        int odsnew
+    }
+    JWT_REFRESH_TOKEN {
+        int id PK
+        varchar username "vinculo LOGICO, sin FK"
+        varchar token_hash "SHA-256 del token"
+        datetime vence "7 dias"
+        int usado "un solo uso"
+        datetime creado_en
+    }
+    ADMIN ||--o{ JWT_REFRESH_TOKEN : "usuario = username (lógico)"
 ```
-noticias                                    admin
-├─ id        int  PK AUTO_INCREMENT         ├─ id        int PK AUTO_INCREMENT
-├─ titulo    text NOT NULL                  ├─ cedula    varchar(15)
-├─ contenido text NOT NULL                  ├─ nombre    varchar(60) NOT NULL
-├─ texto     text NOT NULL                  ├─ apellido  varchar(60) NOT NULL
-├─ enlace    text                           ├─ correo    varchar(60) NOT NULL
-├─ archivo   varchar(200)                   ├─ id_org    varchar(2)
-├─ carpeta   varchar(200)                   ├─ cargo     varchar(150)
-├─ img       varchar(200) NOT NULL          ├─ celular   varchar(60)
-├─ fecha     varchar(10) NOT NULL           ├─ direccion varchar(100)
-├─ sw        int   (visible 0/1)            ├─ ciudad    varchar(30)
-├─ band      int                           ├─ barrio    varchar(30)
-├─ etiq      int                           ├─ nivel     int NOT NULL  ← 1/2/3
-├─ ende      int                           ├─ usuario   varchar(15) NOT NULL
-├─ ods       int                           ├─ pass      varchar(250) NOT NULL
-└─ odsnew    int                           ├─ fecha_ant date · hora_ant time
-                                           ├─ sw/active int (habilitación)
-jwt_refresh_token (tabla nueva, única)     ├─ admin     int
-├─ id         int PK                       ├─ view      int
-├─ username   varchar
-├─ token_hash varchar   ← SHA-256, un solo uso
-├─ vence      datetime  ← 7 días
-├─ usado      int
-└─ creado_en  datetime
-```
-
-> **Nota:** a diferencia del modelo del curso (donde Hibernate crea las tablas con `ddl-auto=update`),
-> aquí las tablas preexisten y la aplicación se acopla a ellas: `spring.jpa.hibernate.ddl-auto=none`.
-> La relación entre entidades es inexistente por diseño: `admin` y `noticias` no se tocan en SQL;
-> `jwt_refresh_token` se vincula solo por `username` (lógico, sin FK).
 
 - **Roles acumulativos por `nivel`:** 1 → `OPERADOR` · 2 → +`SUPERVISOR` · 3 → +`ADMIN`.
-- **Cuentas inhabilitadas:** cualquier fila con `sw ≠ 1` o `active ≠ 1` no puede autenticarse.
-- La lista de noticias se ordena por `id DESC` (proxy monotónico del alta, coincide con el legado).
+- **Cuentas inhabilitadas:** cualquier fila de `admin` con `sw ≠ 1` o `active ≠ 1` no puede autenticarse.
+- La lista de noticias se ordena por `id DESC` (proxy monotónico del alta; coincide con el criterio del sistema viejo).
+- `admin` conserva columnas del legado estadístico (`cedula`, `cargo`, `celular`, `direccion`, `ciudad`, `barrio`, `id_org`, `fecha_ant`, `hora_ant`, `admin`, `view`) que la aplicación no usa pero mapea como espejo.
 
 ---
 
@@ -284,20 +290,31 @@ jwt_refresh_token (tabla nueva, única)     ├─ admin     int
 
 ### Flujo de autenticación de la API
 
-```
-Cliente                AuthController          JwtService / DB
-  │  POST /api/auth/login {usuario, password}
-  ├──────────────────────►│  authenticate()
-  │                       ├──── UsuarioDetailsService ──► fila de admin
-  │                       ├──── CompatiblePasswordEncoder.matches()
-  │                       │      (bcrypt → legado b64(sha256) → plaintext;
-  │                       │       si es legado: re-hashea a bcrypt)
-  │                       ├──── JwtService.generarAccessToken()  → 900 s
-  │                       ├──── RefreshTokenService.guardar(hash)→ 7 días
-  │◄── 200 {accessToken, refreshToken, expiresIn:900, user{roles}}
-  │
-  │  GET /api/noticias/1        Authorization: Bearer <access>
-  ├──────────────────────►[JwtAuthFilter valida firma+exp]──► recurso
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant A as AuthController
+    participant U as UsuarioDetailsService
+    participant P as CompatiblePasswordEncoder
+    participant J as JwtService
+    participant R as RefreshTokenService
+    participant DB as MySQL (admin)
+    C->>A: POST /api/auth/login {usuario, password}
+    A->>U: loadUserByUsername
+    U->>DB: SELECT fila de admin
+    DB-->>U: Usuario (nivel, sw, active)
+    U->>P: matches(plaintext, hash)
+    Note over P: bcrypt → legado base64(SHA-256) → texto plano
+    P->>DB: (si era legado) re-hashear a bcrypt
+    P-->>A: credenciales OK
+    A->>J: generar access (900 s, HS256)
+    A->>R: guardar refresh hasheado (7 d, un uso)
+    A-->>C: 200 {accessToken, refreshToken, roles}
+    Note over C,A: Requests siguientes
+    C->>A: GET/POST/PUT/DELETE /api/noticias (Bearer)
+    A->>J: validar firma + expiración
+    J-->>A: rol del token
+    A-->>C: 2xx / 401 / 403 (JSON)
 ```
 
 ### Las dos cadenas de filtros
@@ -328,15 +345,20 @@ Introduce **desacoplamiento temporal y de fallos**: crear la noticia (HTTP) no e
 
 ### Topología (auto-declarada al arrancar por `RabbitConfig`)
 
+```mermaid
+flowchart LR
+    PE["NoticiaEventosService\n(productor)"] -->|"routing key: noticia.creada"| EX
+    EX["noticias.exchange\n(direct, durable)"] -->|"noticia.creada"| Q
+    Q["cola noticias.creada\n(durable)"] -->|"entrega + 3 reintentos\n(backoff 2s ×2)"| L
+    L["NoticiaAvisoListener\n(consumidor)"] -->|"ack al procesar"| OK["✓ mensaje confirmado"]
+    Q -.->|"rechazo sin requeue\n(x-dead-letter)"| DLX
+    DLX["noticias.dlx\n(direct)"] -.->|"routing key: muerto"| DLQ
+    DLQ["cola noticias.creada.dlq\n(mensajes que fallaron → auditoría)"]
 ```
-productor                          broker                         consumidor
-NoticiaEventosService  ──►  noticias.exchange (direct)
-  routing key                    ├─ "noticia.creada" ─► noticias.creada ─► NoticiaAvisoListener
-  "noticia.creada"               │     (durable)          │ reintentos 3x (backoff 2 s ×2)
-                                 │     x-dead-letter ─────▼ (agotados, sin requeue)
-                                 └ noticias.dlx (direct) ─► noticias.creada.dlq
-                                     routing key "muerto"     (auditoría manual)
-```
+
+> El enlace punteado es el camino de **dead-letter**: solo se activa cuando el consumidor
+> agota los 3 reintentos (por ejemplo, un payload que no se puede convertir). El camino
+> sólido es el normal: publicar → consumir → ack → la cola queda en `ready=0`.
 
 | Elemento | Valor real en el código |
 |---------|-------|
